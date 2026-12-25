@@ -153,7 +153,7 @@ table { border-collapse: collapse; width: 100% }
 .fab svg { width: 26px; height: 26px }
 
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(37,43,42,.04); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px) }
-nav.tabs .in { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 720px }
+nav.tabs .in { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; max-width: 720px }
 nav.tabs button { border: 0; background: none; padding: 8px 4px 10px; display: grid; justify-items: center; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 500 }
 nav.tabs button svg { width: 22px; height: 22px; box-sizing: content-box; padding: 4px 18px; border-radius: 999px }
 nav.tabs button[aria-current="page"] { color: var(--primary); font-weight: 700 }
@@ -838,23 +838,24 @@ function render() {
   const ofToday = officesDue(tISO);
   if (tg) { tName = tg.set.carried ? `Gregorian · ${tg.need - tg.day + 1} left` : `Gregorian · day ${tg.day} of ${tg.need}`; tRem = tg.rem || tRem; }
   $('#band').innerHTML = `<div class="in">
-    <div class="brand">Intentionally<small>Mass book · Personal accounts</small>${S.meta.driveLinked && canGoogle() ? `<button class="syncbtn" data-act="g-backup" aria-label="Sync with Google Drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></svg>${syncLabel()}</button>` : ''}</div>
+    <div class="brand">Intentionally<small>Mass book</small>${S.meta.driveLinked && canGoogle() ? `<button class="syncbtn" data-act="g-backup" aria-label="Sync with Google Drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></svg>${syncLabel()}</button>` : ''}</div>
     ${ui.tab === 'mass' ? `<button class="hold" data-act="day-today" aria-label="Go to today's entry"><span>Today's intention</span><b>${tName ? esc(tName) : 'Not marked yet'}</b>${tRem ? `<em>${esc(tRem)}</em>` : ''}${ofToday.length ? `<span class="ofd">Office for the dead: ${ofToday.length}</span>` : ''}</button>` : ''}</div>`;
   let html = '';
   if (S.meta.example) html += `<div class="banner"><span>These are example entries so you can see how the app works.</span><button class="btn small" data-act="clear-examples">Clear examples and start</button></div>`;
-  html += ui.tab === 'mass' ? renderMass() : ui.tab === 'personal' ? renderPersonal() : renderSettings();
+  // Personal accounts were taken out (user, 2026-12-25): the app is a Mass book only. Saved personal data is kept untouched.
+  html += ui.tab === 'mass' ? renderMass() : renderSettings();
   app.innerHTML = html;
   let nav = $('nav.tabs');
   if (!nav) { nav = document.createElement('nav'); nav.className = 'tabs'; document.body.appendChild(nav); }
-  nav.innerHTML = `<div class="in">${[['mass', 'Mass book'], ['personal', 'Personal'], ['settings', 'Settings']].map(([id, l]) =>
+  nav.innerHTML = `<div class="in">${[['mass', 'Mass book'], ['settings', 'Settings']].map(([id, l]) =>
     `<button data-act="tab" data-v="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>${ICONS[id]}<span>${l}</span></button>`).join('')}</div>`;
   let fab = $('#fab');
   if (ui.tab === 'settings') { fab?.remove(); }
   else {
     if (!fab) { fab = document.createElement('button'); fab.id = 'fab'; fab.className = 'fab'; fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'; document.body.appendChild(fab); }
-    // On the Mass book the Add button jumps to today's entry; on Personal it adds a transaction.
-    fab.dataset.act = ui.tab === 'mass' ? 'fab-mass' : 'add-txn';
-    fab.setAttribute('aria-label', ui.tab === 'mass' ? "Add today's Mass entry" : 'Add transaction');
+    // The Add button jumps to today's entry.
+    fab.dataset.act = 'fab-mass';
+    fab.setAttribute('aria-label', "Add today's Mass entry");
   }
   if (ui.tab === 'mass') mountEntry();
 }
@@ -1732,7 +1733,7 @@ function exportBackup() {
 function importBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch (e) { return toast('That file is not an Intentionally backup.'); }
-  if (!data || !data.settings || !data.mass || !data.personal) return toast('That file is not an Intentionally backup.');
+  if (!data || !data.settings || !data.mass) return toast('That file is not an Intentionally backup.');
   confirmSheet('Replace data with this backup?', `The backup was last saved ${esc(new Date(data.meta?.updatedAt || Date.now()).toLocaleString('en-IN'))}. Everything now on this phone will be replaced.`, 'Replace', () => {
     const linked = S.meta.driveLinked, email = S.meta.driveEmail; S = migrate(data); S.meta.example = false; S.meta.welcomed = true; if (linked) { S.meta.driveLinked = true; S.meta.driveEmail = email; } save(); render(); toast('Backup restored');
   });
@@ -1903,7 +1904,7 @@ function renderWelcome() {
   const g = canGoogle();
   $('#welcome').innerHTML = `<div class="welcome" role="dialog" aria-modal="true" aria-labelledby="wtitle"><div class="in">
     <div class="logo" aria-hidden="true">${LOGO}</div>
-    <h1 id="wtitle">Intentionally</h1><div class="sub">Mass book · Personal accounts</div>
+    <h1 id="wtitle">Intentionally</h1><div class="sub">Mass book</div>
     <p>This will help you intentionally offer all your intentions. Every intention is valuable and we won't ever miss any request.<br><b class="wel">Welcome.</b></p>
     <div class="field"><label for="wname">Your name (optional)</label><input id="wname" placeholder="Fr. …" autocomplete="name" value="${esc(S.settings.priestName || '')}"></div>
     <div class="choices">
@@ -1942,7 +1943,7 @@ document.addEventListener('click', e => {
   if (act === 'scrim') { if (e.target === el) closeSheet(); return; }
   if (el.tagName === 'INPUT') return; // handled on change
   switch (act) {
-    case 'tab': ui.tab = v; closeSheet(); render(); scrollTo(0, 0); break;
+    case 'tab': ui.tab = v === 'settings' ? 'settings' : 'mass'; closeSheet(); render(); scrollTo(0, 0); break;
     case 'month': ui.month = shiftMonth(ui.month, Number(v)); render(); break;
     case 'pmonth': ui.pMonth = shiftMonth(ui.pMonth, Number(v)); render(); break;
     case 'mview': ui.massView = v; try { localStorage.setItem('intentionally.view', v); } catch (_) {} render(); break;
@@ -2028,7 +2029,7 @@ document.addEventListener('click', e => {
     case 'install-hide': S.meta.installHidden = true; save(); render(); toast('You can install it later from Settings.'); break;
     case 'w-sample': { const nm = $('#wname')?.value.trim(); S = sample(); if (nm) S.settings.priestName = nm; finishWelcome(); break; }
     case 'g-restore': gRestore(); break;
-    case 'erase': confirmSheet('Erase everything?', 'All Mass entries, accounts and transactions on this phone will be deleted. Save a backup first if you may need them.', 'Erase everything', () => { S = blank(); save(); render(); toast('All data erased'); }); break;
+    case 'erase': confirmSheet('Erase everything?', 'All Mass entries and offices on this phone will be deleted. Save a backup first if you may need them.', 'Erase everything', () => { S = blank(); save(); render(); toast('All data erased'); }); break;
   }
 });
 document.addEventListener('change', e => {

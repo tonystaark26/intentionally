@@ -1,7 +1,7 @@
 {
   "name": "Intentionally",
   "short_name": "Intentionally",
-  "description": "Mass book and personal accounts for priests. Works offline.",
+  "description": "Mass book for priests. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

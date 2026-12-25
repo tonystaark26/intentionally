@@ -1,6 +1,6 @@
 # Intentionally
 
-Offline Mass book and personal accounts for priests. Plain HTML, CSS and JavaScript, no server.
+Offline Mass book for priests. Plain HTML, CSS and JavaScript, no server.
 
 - `src/app.html` is the whole app. `build.sh` wraps it into `docs/`, adding the manifest, service worker and icons.
 - Data is saved on the device (browser localStorage). Backups: a JSON file, or the user's own Google Drive app folder.
