@@ -198,6 +198,30 @@ nav.tabs button[aria-current="page"] svg { background: var(--secondary) }
 .introw .iconbtn { width: 32px; height: 32px; font-size: 13px }
 .intadd { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 6px; margin-top: 6px }
 .intadd select, .intadd input { border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; background: var(--surface); min-width: 0; font: inherit; font-size: 14px }
+.mpages button { padding: 9px 0; font-size: 14px }
+.ytiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px }
+.ytiles div { display: grid; gap: 2px } .ytiles .wide { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px }
+.ytiles b { font-size: 28px; font-weight: 700; line-height: 1.1 } .ytiles span { font-size: 12px; color: var(--muted) }
+.ylegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); padding: 0 4px }
+.ylegend span, .heldtypes span { display: inline-flex; align-items: center; gap: 5px } .ylegend b, .heldtypes b { color: var(--ink) }
+.ylegend i, .heldtypes i { width: 10px; height: 10px; border-radius: 50% } .ylegend i.nm { border: 1.5px solid var(--muted); box-sizing: border-box }
+.ygrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.ymonth { padding: 10px 9px; border: 0; font: inherit; color: inherit; text-align: left; display: grid; gap: 6px; min-width: 0 }
+.ymonth .yh { display: flex; justify-content: space-between; font-size: 13px } .ymonth .yh span { color: var(--muted); font-size: 12px }
+.ycal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; min-width: 0 }
+.ycal i { aspect-ratio: 1; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px var(--surface-2) }
+.ycal i.em { background: var(--surface-2) } .ycal i.fu { background: transparent; box-shadow: inset 0 0 0 1px var(--line) }
+.ycal i.nm { box-shadow: inset 0 0 0 1.5px var(--muted) } .ycal i.td { outline: 2px solid var(--ink); outline-offset: 1px }
+.held { padding: 14px 16px } .heldtop { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; padding: 0 }
+.ring { width: 84px; height: 84px } .ring .rnum { font: 700 20px "Plus Jakarta Sans", sans-serif; fill: var(--ink) }
+.heldtxt { display: grid; gap: 8px } .heldtxt > b { font-size: 16px } .heldtypes { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted) }
+.heldlist { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px }
+.hrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0 } .hrow > span:first-child { display: grid; min-width: 0 }
+.hrow b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.glance h3 { margin: 0; font-size: 16px } .gtiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px }
+.gtiles div { background: var(--surface-2); border-radius: 14px; padding: 12px; display: grid; gap: 2px }
+.gtiles span { font-size: 12px; color: var(--muted) } .gtiles b { font-size: 24px; font-weight: 700 } .gtiles small { font-size: 14px; color: var(--muted); font-weight: 500 }
+.gtiles em { font-style: normal; font-size: 12px; color: var(--muted) } .gtiles em.up { color: var(--primary) } .gtiles em.down { color: var(--clay) }
 .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); white-space: nowrap; font-weight: 500 }
 .pill.warn { background: var(--peach); color: var(--clay) }
 .pill.good { background: var(--secondary); color: var(--primary) }
@@ -869,7 +893,7 @@ function renderMass() {
   // Option A (user, 2026-11-11): the Mass book is split into Today / Month / Offices so a newcomer sees one thing at a time.
   // The older single long page is kept as the "default page" (git branch default-page).
   const ofDue = officesDue(todayISO()).length;
-  h += `<div class="seg mpages" role="group" aria-label="Mass book pages">${[['today', 'Today'], ['month', 'Month'], ['offices', 'Offices']].map(([v, l]) =>
+  h += `<div class="seg mpages" role="group" aria-label="Mass book pages">${[['today', 'Today'], ['month', 'Month'], ['year', 'Year'], ['offices', 'Offices']].map(([v, l]) =>
     `<button data-act="mpage" data-v="${v}" aria-pressed="${ui.mpage === v}">${l}${v === 'offices' && ofDue ? `<span class="badge">${ofDue}</span>` : ''}</button>`).join('')}</div>`;
   // Only one notice at a time, most important first.
   const notices = [];
@@ -877,14 +901,19 @@ function renderMass() {
 
   if (driveDue()) notices.push(`<div class="banner"><span>Last synced with Google Drive ${S.meta.lastDriveBackup ? new Date(S.meta.lastDriveBackup).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'never'}.</span><button class="btn small" data-act="g-backup">Sync now</button></div>`);
   if (showInstall() && !S.meta.installHidden) notices.push(`<div class="banner"><span>Put Intentionally on your home screen so it opens like an app, even without internet.</span><span class="row" style="gap:6px"><button class="btn small" data-act="install-hide">Later</button><button class="btn small primary" data-act="install">Install</button></span></div>`);
+  if (reminderDue()) notices.push(`<div class="banner"><span>Today's Mass is not marked yet.</span><button class="btn small primary" data-act="day-today">Mark now</button></div>`);
   if (!S.meta.example && notices.length) h += notices[0];
   if (ui.mpage === 'offices') return h + renderOfficesPage(k) + `</div>`;
+  if (ui.mpage === 'year') return h + renderYear() + `</div>`;
   if (ui.mpage === 'today') {
     if (!S.meta.example && !S.meta.startDone && !Object.values(S.mass).some(M => M.opening?.manual))
       h += `<div class="card"><h3 style="margin:0 0 4px;font-size:17px">Already holding intentions?</h3><p class="note" style="margin:0 0 12px">If you have intentions with you from before, enter how many of each kind and start from there. No need to enter past months.</p><div class="row"><button class="btn primary" data-act="start-balance">Enter my balance</button><button class="btn" data-act="start-none">I have none</button></div></div>`;
     h += renderEntry(pending);
     h += renderOffices(true);
     h += renderGregorians(true);
+    h += renderHeld(pending);
+    // In the first days of a month, last month's numbers.
+    if (Number(todayISO().slice(8)) <= 5) h += renderGlance(shiftMonth(monthKeyOf(todayISO()), -1), true);
     return h + `</div>`;
   }
 
@@ -899,6 +928,7 @@ function renderMass() {
     <p class="note" style="margin:-4px 2px 0">Tap a day to change it.</p>`;
   h += ui.massView === 'days' ? renderDays(k) : renderBook(k, open, tot, close);
 
+  h += renderGlance(k);
   // Month-end account
   const said = sumObj(tot.o);
   h += `<div class="section-h" style="margin-top:12px"><h3>Month-end account · ${esc(monthName(k))}</h3></div>
@@ -1050,6 +1080,178 @@ function renderBook(k, open, tot, close) {
   h += `</tbody></table></div><p class="note" style="margin:2px">Tap a row to edit that day. Scroll sideways to see the offered side.</p>`;
   return h;
 }
+
+/* ---------- Year calendar, intentions held, month at a glance, daily reminder (user, 2026-12-25) ---------- */
+const TYPE_COLORS = { ordinary: '#376B60', solemn: '#C0913F', raza: '#8A5A3B', nithya: '#5E7FA6', gregorian: '#7D5E93', own: '#9DBBAE', vicar: '#C27C6B' };
+const EXTRA_COLORS = ['#4F8A8B', '#A3A04A', '#B0708F', '#6C6C9E'];
+function typeColor(id) {
+  if (TYPE_COLORS[id]) return TYPE_COLORS[id];
+  const i = offTypes().filter(t => !TYPE_COLORS[t.id]).findIndex(t => t.id === id);
+  return EXTRA_COLORS[(i < 0 ? 0 : i) % EXTRA_COLORS.length];
+}
+// What a month (or a whole year, with prefix 'YYYY-') adds up to.
+function massStats(prefix) {
+  const st = { days: 0, bin: 0, noMass: 0, recd: 0, amt: 0, byType: {} };
+  for (const [k, M] of Object.entries(S.mass)) {
+    if (!k.startsWith(prefix)) continue;
+    for (const e of Object.values(M.days || {})) {
+      const off = splitOffered(e.o);
+      if (off.first) { st.days++; st.byType[off.first] = (st.byType[off.first] || 0) + 1; }
+      else if (e.noMass) st.noMass++;
+      st.bin += off.bin;
+      for (const [t, v] of Object.entries(e.r || {})) st.recd += n0(v) * perIntention(t);
+      st.amt += n0(e.amt);
+    }
+  }
+  st.masses = st.days + st.bin;
+  return st;
+}
+const ui2 = { year: new Date().getFullYear() };
+function renderYear() {
+  const y = ui2.year, st = massStats(y + '-'), tISO = todayISO();
+  // Days left blank before the first entry ever are not shown as missed.
+  const fk = Object.keys(S.mass).filter(x => Object.keys(S.mass[x].days || {}).length).sort()[0];
+  const startISO = fk ? `${fk}-${pad(Math.min(...Object.keys(S.mass[fk].days).map(Number)))}` : tISO;
+  let h = `<div class="monthbar" style="margin:4px 0 0">
+    <button class="iconbtn" data-act="year" data-v="-1" aria-label="Previous year">‹</button>
+    <h2>${y}</h2>
+    <button class="iconbtn" data-act="year" data-v="1" aria-label="Next year">›</button></div>`;
+  h += `<div class="card ytiles">
+    <div><b class="num">${st.masses}</b><span>Masses offered</span></div>
+    <div><b class="num">${st.days}</b><span>Days with Mass</span></div>
+    <div><b class="num">${st.bin}</b><span>Binations</span></div>
+    <div><b class="num">${st.recd}</b><span>Intentions received</span></div>
+    <div class="wide"><b class="num">${money(st.amt)}</b><span>Stipends received</span></div></div>`;
+  const used = offTypes().filter(t => t.id !== BINATION && st.byType[t.id]);
+  if (used.length) h += `<div class="ylegend">${used.map(t => `<span><i style="background:${typeColor(t.id)}"></i>${esc(t.en.replace(/ Mass$/, ''))} <b class="num">${st.byType[t.id]}</b></span>`).join('')}<span><i class="nm"></i>No Mass <b class="num">${st.noMass}</b></span></div>`;
+  h += `<div class="ygrid">`;
+  for (let m = 1; m <= 12; m++) {
+    const k = `${y}-${pad(m)}`, M = S.mass[k] || { days: {} }, n = daysIn(k);
+    const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7; // Monday first
+    let cells = '<i></i>'.repeat(lead);
+    for (let d = 1; d <= n; d++) {
+      const iso = `${k}-${pad(d)}`, e = M.days?.[d], first = e ? splitOffered(e.o).first : '';
+      const cls = [iso === tISO ? 'td' : '', iso > tISO ? 'fu' : '', e?.noMass && !first ? 'nm' : '', !e && iso < tISO && iso >= startISO ? 'em' : ''].filter(Boolean).join(' ');
+      cells += `<i class="${cls}"${first ? ` style="background:${typeColor(first)}"` : ''}></i>`;
+    }
+    const ms = massStats(k);
+    h += `<button class="card ymonth" data-act="year-month" data-v="${k}" aria-label="${esc(monthName(k))}: ${ms.masses} Masses"><span class="yh"><b>${new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short' })}</b><span class="num">${ms.masses || ''}</span></span><span class="ycal">${cells}</span></button>`;
+  }
+  return h + `</div>`;
+}
+
+// Intentions held: a ring against the limit, what is held by type, and written intentions coming up or missed.
+function renderHeld(pending) {
+  const limit = n0(S.settings.holdLimit) || 100, k = monthKeyOf(todayISO());
+  const close = closingFrom(openingOf(k), monthTotals(k)), tISO = todayISO();
+  const p = Math.max(0, pending), frac = Math.min(1, p / limit), over = p > limit;
+  const R = 34, C = 2 * Math.PI * R;
+  const types = recvTypes().filter(t => n0(close[t.id]) > 0);
+  // Written intentions: upcoming first (soonest first), then those whose day has passed without that Mass.
+  const all = [];
+  for (const [mk, M] of Object.entries(S.mass)) for (const e of Object.values(M.days || {})) for (const it of e.ints || []) if (it.on) all.push(it);
+  const offeredOn = iso => { const e = S.mass[monthKeyOf(iso)]?.days?.[Number(iso.slice(8))]; return e ? splitOffered(e.o).first : ''; };
+  const ago = new Date(tISO + 'T00:00'); ago.setDate(ago.getDate() - 60);
+  const agoISO = `${ago.getFullYear()}-${pad(ago.getMonth() + 1)}-${pad(ago.getDate())}`;
+  const missed = all.filter(it => it.on < tISO && it.on >= agoISO && offeredOn(it.on) !== it.type).sort((a, b) => a.on.localeCompare(b.on));
+  const next = all.filter(it => it.on >= tISO).sort((a, b) => a.on.localeCompare(b.on)).slice(0, 4);
+  let h = `<div class="card held"><button class="heldtop" data-act="mpage" data-v="month">
+    <svg viewBox="0 0 80 80" class="ring" aria-hidden="true"><circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="8"/>
+      <circle cx="40" cy="40" r="${R}" fill="none" stroke="${over ? 'var(--bad)' : 'var(--primary)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)"/>
+      <text x="40" y="45" text-anchor="middle" class="rnum">${p}</text></svg>
+    <span class="heldtxt"><b>Holding ${p} of ${limit}</b>
+      <span class="heldtypes">${types.length ? types.map(t => `<span><i style="background:${typeColor(t.id)}"></i>${esc(t.en.replace(/ Mass$/, ''))} <b class="num">${close[t.id]}</b></span>`).join('') : '<span class="note">No intentions held</span>'}</span></span></button>`;
+  if (missed.length || next.length) {
+    h += `<div class="heldlist">`;
+    for (const it of missed) h += `<div class="hrow"><span><b>${esc(it.text)}</b><span class="note">${esc((typeById(it.type)?.en || '').replace(/ Mass$/, ''))} · ${fmtShort(it.on)}</span></span><span class="pill bad">Not offered</span></div>`;
+    for (const it of next) h += `<div class="hrow"><span><b>${esc(it.text)}</b><span class="note">${esc((typeById(it.type)?.en || '').replace(/ Mass$/, ''))}</span></span><span class="pill ${it.on === tISO ? 'good' : ''}">${it.on === tISO ? 'Today' : dayLabel(it.on)}</span></div>`;
+    h += `</div>`;
+  }
+  return h + `</div>`;
+}
+
+// Month at a glance: four numbers with the change from the month before, and a picture to share.
+function renderGlance(k, compact) {
+  const a = massStats(k), b = massStats(shiftMonth(k, -1));
+  const diff = (x, y) => { const d = x - y; return d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toLocaleString('en-IN')}</em>` : '<em>same</em>'; };
+  const k0 = monthKeyOf(todayISO()), n = k === k0 ? Number(todayISO().slice(8)) : daysIn(k);
+  return `<div class="card glance"><div class="row between" style="margin-bottom:10px"><h3>${esc(monthName(k))} at a glance</h3><button class="btn small" data-act="glance-share" data-v="${k}">Share</button></div>
+    <div class="gtiles">
+      <div><span>Masses offered</span><b class="num">${a.masses}</b>${diff(a.masses, b.masses)}</div>
+      <div><span>Days with Mass</span><b class="num">${a.days}<small>/${n}</small></b>${diff(a.days, b.days)}</div>
+      <div><span>Intentions received</span><b class="num">${a.recd}</b>${diff(a.recd, b.recd)}</div>
+      <div><span>Stipends</span><b class="num">${money(a.amt)}</b>${diff(a.amt, b.amt)}</div>
+    </div>${compact ? `<button class="btn small" style="margin-top:10px" data-act="year-month" data-v="${k}">Open ${esc(monthName(k).split(' ')[0])}</button>` : ''}</div>`;
+}
+async function drawGlance(k) {
+  const W = 1080, H = 1350, P = 80;
+  try { await Promise.all(['400 30px "Plus Jakarta Sans"', '600 30px "Plus Jakarta Sans"', '700 54px "Plus Jakarta Sans"'].map(f => document.fonts.load(f))); } catch (_) {}
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const f = (w, s) => `${w} ${s}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const txt = (s, x, y, font, color = '#252B2A', al = 'left') => { c.font = font; c.fillStyle = color; c.textAlign = al; c.fillText(s, x, y); };
+  const rr = (x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill(); };
+  c.fillStyle = '#F5F3EE'; c.fillRect(0, 0, W, H);
+  rr(0, 0, W, 300, 0, '#376B60');
+  txt('Intentionally', P, 110, f(600, 34), '#DCE9E2');
+  txt(monthName(k), P, 200, f(700, 76), '#fff');
+  txt(S.settings.priestName || 'Mass book', P, 256, f(400, 32), '#DCE9E2');
+  const a = massStats(k), b = massStats(shiftMonth(k, -1));
+  const tiles = [['Masses offered', a.masses, b.masses, String(a.masses)], ['Days with Mass', a.days, b.days, `${a.days}`], ['Intentions received', a.recd, b.recd, String(a.recd)], ['Stipends', a.amt, b.amt, money(a.amt)]];
+  tiles.forEach(([l, x, y0, show], i) => {
+    const tx = P + (i % 2) * 470, ty = 350 + Math.floor(i / 2) * 270;
+    rr(tx, ty, 450, 240, 28, '#fff');
+    txt(l, tx + 36, ty + 62, f(500, 30), '#858C88');
+    txt(show, tx + 36, ty + 150, f(700, show.length > 7 ? 60 : 80));
+    const d = x - y0; txt(d ? `${d > 0 ? '▲' : '▼'} ${Math.abs(d).toLocaleString('en-IN')} from last month` : 'Same as last month', tx + 36, ty + 205, f(500, 26), d > 0 ? '#376B60' : d < 0 ? '#8A5A3B' : '#858C88');
+  });
+  // Mass by type as a bar
+  const used = offTypes().filter(t => t.id !== BINATION && a.byType[t.id]);
+  let y = 960; txt('Mass offered each day', P, y, f(600, 32)); y += 30;
+  const tot = used.reduce((s, t) => s + a.byType[t.id], 0) || 1; let x = P;
+  c.save(); c.beginPath(); c.roundRect ? c.roundRect(P, y, W - 2 * P, 44, 22) : c.rect(P, y, W - 2 * P, 44); c.clip();
+  rr(P, y, W - 2 * P, 44, 0, '#F0EEE8');
+  for (const t of used) { const w = (W - 2 * P) * a.byType[t.id] / tot; rr(x, y, w, 44, 0, typeColor(t.id)); x += w; }
+  c.restore(); y += 100;
+  used.forEach((t, i) => { const lx = P + (i % 2) * 470, ly = y + Math.floor(i / 2) * 56; rr(lx, ly - 24, 28, 28, 14, typeColor(t.id)); txt(`${t.en.replace(/ Mass$/, '')}  ${a.byType[t.id]}`, lx + 44, ly, f(500, 30)); });
+  if (a.bin) { const i = used.length, lx = P + (i % 2) * 470, ly = y + Math.floor(i / 2) * 56; txt(`Binations  ${a.bin}`, lx + 44, ly, f(500, 30), '#858C88'); }
+  return cv;
+}
+async function glanceSheet(k) {
+  openSheet(`<h2>${esc(monthName(k))} at a glance</h2><div class="exp-prev"><span class="note">Preparing…</span></div>
+    <div class="actions"><button class="btn" data-act="close">Close</button><span class="spacer"></span><button class="btn primary" data-act="exp-share" data-v="glance" disabled>Share picture</button></div>`);
+  const cv = await drawGlance(k), bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+  EXP.glance = [new File([bl], `Mass-month-${k}.jpg`, { type: 'image/jpeg' })];
+  const sh = $('.sheet'); if (!sh) return;
+  (EXP.urls || []).forEach(u => URL.revokeObjectURL(u)); EXP.urls = [URL.createObjectURL(bl)];
+  $('.exp-prev', sh).innerHTML = `<img src="${EXP.urls[0]}" alt="${esc(monthName(k))} at a glance">`;
+  $('[data-act="exp-share"]', sh).disabled = false;
+}
+
+// Daily reminder: a web app cannot ring by itself when closed, so the reminder goes into the phone's own calendar
+// as a daily event with an alert, which works offline on Android and iPhone.
+function reminderFile(time) {
+  const [hh, mm] = (time || '20:00').split(':'), t = todayISO().replace(/-/g, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Intentionally//Mass book//EN', 'BEGIN:VEVENT',
+    `UID:intentionally-daily-${uid()}`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+    `DTSTART:${t}T${hh}${mm}00`, 'DURATION:PT5M', 'RRULE:FREQ=DAILY', "SUMMARY:Mark today's Mass in Intentionally",
+    `URL:${location.origin}${location.pathname}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', "DESCRIPTION:Mark today's Mass", 'TRIGGER:PT0M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  return new File([ics], 'Intentionally-daily-reminder.ics', { type: 'text/calendar' });
+}
+async function addReminder() {
+  const time = $('#remtime')?.value || S.settings.remindAt || '20:00';
+  S.settings.remindAt = time; save();
+  const f = reminderFile(time);
+  if (isIOS()) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500); return; }
+  EXP.ics = [f]; await shareExport('ics');
+}
+const reminderDue = () => {
+  if (!S.settings.remindAt) return false;
+  const now = new Date(), [hh, mm] = S.settings.remindAt.split(':').map(Number);
+  if (now.getHours() * 60 + now.getMinutes() < hh * 60 + mm) return false;
+  const e = S.mass[monthKeyOf(todayISO())]?.days?.[now.getDate()];
+  return !e;
+};
 
 /* ---------- Monthly export (Mass book page as a PDF or picture) ---------- */
 // Drawn on a canvas so Malayalam labels render, then wrapped in a one-page PDF by hand, so it works offline with no library.
@@ -1433,6 +1635,10 @@ function renderSettings() {
   let h = `<div class="stack">`;
 
   h += `<div class="section-h"><h3>Feedback</h3></div><div class="card"><p class="note" style="margin-top:0">Tell us what works well and what we should change. Every suggestion helps.</p><button class="btn primary" data-act="feedback">Send feedback</button></div>`;
+
+  h += `<div class="section-h"><h3>Daily reminder</h3></div><div class="card">
+    <div class="field" style="margin-top:0"><label for="remtime">Remind me at</label><input type="time" id="remtime" value="${esc(S.settings.remindAt || '20:00')}"></div>
+    <div class="row"><button class="btn primary" data-act="add-reminder">Add to my calendar</button>${S.settings.remindAt ? '<button class="btn" data-act="remove-reminder">Turn off</button>' : ''}</div></div>`;
 
   h += `<div class="section-h"><h3>Mass types</h3></div><div class="card">
     <p class="note" style="margin-top:0">These are the columns of your Mass book. Rename them to match your book, and set the usual stipend for each one so amounts fill in by themselves. Tick <b>Recv</b> for intentions you receive and must offer, and <b>Off</b> for Masses you record as offered.</p>
@@ -1975,6 +2181,11 @@ document.addEventListener('click', e => {
     case 'office-done': { const o = S.offices.find(x => x.id === v); if (o) { o.done = o.done ? null : todayISO(); save(); render(); if (o.done) toast('Marked done'); } break; }
     case 'office-del': confirmSheet('Delete this office?', 'It will be removed from your book.', 'Delete', () => { S.offices = S.offices.filter(o => o.id !== v); save(); render(); }); break;
     case 'exp-share': shareExport(v); break;
+    case 'year': ui2.year += Number(v); render(); break;
+    case 'year-month': ui.month = v; ui.mpage = 'month'; ui.massView = 'days'; render(); scrollTo(0, 0); break;
+    case 'glance-share': glanceSheet(v); break;
+    case 'add-reminder': addReminder(); break;
+    case 'remove-reminder': delete S.settings.remindAt; save(); render(); toast('Reminder banner turned off. Delete the event in your calendar too.'); break;
     case 'txn-def-acct': { const a = $('#tacct')?.value; if (a) { S.settings.defaultAcct = a; save(); render(); $('#tdefacct').hidden = true; toast(`New entries will use ${acctName(a)}`); } break; }
     case 'set-default': { const v2 = $('#firstsel')?.value ?? ''; S.settings.defaultFirst = v2; save(); render(); toast(`New days will start with ${typeById(v2)?.en || 'No Mass'}`); break; }
     case 'day-clear': confirmSheet('Clear this day?', 'All entries for this day will be removed.', 'Clear day', () => { delete monthData(monthKeyOf(ui.day)).days[Number(ui.day.slice(8))]; save(); render(); toast('Day cleared'); }); break;
