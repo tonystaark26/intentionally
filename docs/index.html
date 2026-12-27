@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F3EE">
+<meta name="theme-color" content="#1F5043">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -366,6 +366,36 @@ nav.tabs button[aria-current="page"] svg { background: var(--secondary) }
 .steps { padding-left: 22px; margin: 10px 0 }
 .steps li { margin: 8px 0 }
 code.blob { display: block; max-height: 140px; overflow: auto; font-size: 11px; background: var(--surface-2); padding: 8px; border-radius: 10px; word-break: break-all; margin-top: 8px }
+
+/* Today page redesign (2026-12-27): deep green header, one-tap Mass choices, chalice and Gregorian beads, Add button inside the tab bar. */
+:root { --deep: #1F5043; --gilt: #F0C35E }
+body::before { background: var(--deep) }
+header.band { background: var(--deep); color: #fff; border-radius: 0 0 30px 30px; margin-bottom: 10px }
+header.band .brand small { color: #CFE3DA }
+header.band .hold { border-top: 3px solid var(--gilt) }
+header.band .syncbtn { background: var(--gilt); color: #2A2004 }
+header.band :focus-visible { outline-color: var(--gilt) }
+.entry-date b { font-size: 19px }
+.today-hero { display: grid; justify-items: center; gap: 6px; text-align: center; margin-top: 14px }
+.today-hero .kicker { font-size: 12px; font-weight: 700; color: #8A5A0A; letter-spacing: .04em; text-transform: uppercase }
+.today-hero .intent { font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere }
+.ringwrap { position: relative; width: 236px; height: 236px; display: grid; place-items: center }
+.ringwrap.plain { height: 180px }
+.ringwrap > svg { position: absolute; inset: 0 }
+.chalice { position: relative; width: 164px; height: 164px; border-radius: 50%; border: 4px solid var(--gilt); background: #FFFAF0; color: var(--deep); display: grid; place-content: center; justify-items: center; gap: 4px; transition: background .3s }
+.chalice.done { background: var(--gilt); color: #2A2004 }
+.chalice:disabled { opacity: .55; cursor: default }
+.chalice svg { width: 48px; height: 58px }
+.chalice b { font-size: 14px }
+.chalice small { font-size: 12px }
+.mchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.mchips button { min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600 }
+.mchips button[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff }
+.entry .actions .big-btn { flex: 1 0 100%; order: 3; border-radius: 999px; padding: 15px }
+.fab { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--gilt); color: #2A2004; box-shadow: 0 6px 16px rgba(31,80,67,.3) }
+nav.tabs .in { grid-template-columns: 1fr 84px 1fr }
+nav.tabs .in button:last-child { grid-column: 3 }
+@media (prefers-reduced-motion: reduce) { .chalice { transition: none } }
 </style>
 
 <header class="band" id="band"></header>
@@ -969,6 +999,28 @@ function intRow(it, i) {
   return `<div class="introw"><span><b>${esc(it.text)}</b><span class="note">${esc((typeById(it.type)?.en || '').replace(/ Mass$/, ''))} · ${it.on === ui.day ? 'this day' : dayLabel(it.on)}</span></span><button type="button" class="iconbtn" data-act="int-del" data-v="${i}" aria-label="Remove">✕</button></div>`;
 }
 
+const CHALICE = '<svg viewBox="0 0 48 58" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="11" r="9"/><path d="M24 6v10M19 11h10M10 24h28c0 10-6 16-14 16S10 34 10 24zM24 40v12M14 54h20"/></svg>';
+// The top of the day's entry: the intention, a chalice to mark the Mass as offered, and the 30 beads of a running Gregorian set.
+function todayHero(iso, saved, offered, intent, g) {
+  const future = iso > todayISO(), done = saved && !!offered;
+  let beads = '';
+  if (g && !g.set.carried && g.need === GREG_SET) {
+    const said = g.set.said;
+    beads = `<svg viewBox="0 0 236 236" aria-hidden="true">${Array.from({ length: GREG_SET }, (_, i) => {
+      const a = i / GREG_SET * 2 * Math.PI - Math.PI / 2, next = !done && i === said;
+      return `<circle cx="${(118 + 106 * Math.cos(a)).toFixed(1)}" cy="${(118 + 106 * Math.sin(a)).toFixed(1)}" r="${next ? 9 : 7}" fill="${i < said ? '#C2922E' : next ? '#1F5043' : '#DFE5DF'}"/>`;
+    }).join('')}</svg>`;
+  }
+  return `<div class="today-hero">
+    <span class="kicker">${iso === todayISO() ? "Today's intention" : 'Intention for the day'}</span>
+    <span class="intent">${intent ? esc(intent) : 'No intention written yet'}</span>
+    <div class="ringwrap ${beads ? '' : 'plain'}">${beads}
+      <button type="button" class="chalice ${done ? 'done' : ''}" data-act="offer-tap" ${future ? 'disabled' : ''}>${CHALICE}<b>${done ? 'Offered ✓' : future ? 'Not yet' : 'Tap when offered'}</b>${beads ? `<small>${esc(g.label)}</small>` : ''}</button>
+    </div>
+    ${beads ? `<span class="note">${g.set.said} of ${g.need} said</span>` : ''}
+  </div>`;
+}
+
 function renderEntry(pending) {
   const iso = ui.day, k = monthKeyOf(iso), d = Number(iso.slice(8));
   const e = S.mass[k]?.days?.[d] || {};
@@ -991,6 +1043,7 @@ function renderEntry(pending) {
       <button class="iconbtn" data-act="day-shift" data-v="1" aria-label="Next day">›</button>
     </div>
     ${isToday ? '' : `<button class="linkbtn" data-act="day-today">Back to today</button>`}
+    ${todayHero(iso, saved, off.first, remVal, g && (gRun || off.first === GREGORIAN) ? g : null)}
     <div class="entry-cols">
       <details class="drop r" id="recvdrop"><summary><span class="dl">Intentions received ${ml(ML.received)}</span><span class="sum" id="recvsum">${esc(recvSummary(e.r) || 'None today')}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="drop-body">
         ${R.map(t => `<div class="stepper-row"><span class="nm">${esc(t.en)} ${ml(t.ml)}${t.id === GREGORIAN ? '<span class="note">1 intention = 30 Masses</span>' : ''}</span>${stepper('r_' + t.id, e.r?.[t.id])}</div>`).join('')}
@@ -1002,7 +1055,8 @@ function renderEntry(pending) {
         ${typeById(FOUNDATION) ? foundationBox(e.fk) : ''}
       <section class="offered">
         <div class="field" style="margin-top:0"><label for="firstsel">Mass offered ${ml(ML.offered)}</label>
-          <select id="firstsel" name="first" class="bigsel">${O.map(t => `<option value="${t.id}" ${sel === t.id ? 'selected' : ''}>${esc(t.en)}</option>`).join('')}<option value="" ${sel ? '' : 'selected'}>No Mass offered</option></select>
+          <select id="firstsel" name="first" class="bigsel" hidden>${O.map(t => `<option value="${t.id}" ${sel === t.id ? 'selected' : ''}>${esc(t.en)}</option>`).join('')}<option value="" ${sel ? '' : 'selected'}>No Mass offered</option></select>
+          <div class="mchips" role="group" aria-label="Mass offered">${[...O.map(t => [t.id, t.en.replace(/ Mass$/, '')]), ['', 'No Mass offered']].map(([id, n]) => `<button type="button" data-act="pick-mass" data-v="${esc(id)}" aria-pressed="${(sel || '') === id}">${esc(n)}</button>`).join('')}</div>
           ${g && (gRun || off.first === GREGORIAN) ? `<span class="note" id="gnote">Gregorian: ${esc(g.label)}${g.rem ? ` · ${esc(g.rem)}` : ''}</span>` : ''}
           <button type="button" class="linkbtn" style="margin:2px 0 0" data-act="set-default">Make this my default</button></div>
         ${typeById(BINATION) ? `<div class="stepper-row" style="margin-top:8px"><span class="nm">${esc(typeById(BINATION).en)} ${ml(typeById(BINATION).ml)}</span>${stepper('o_' + BINATION, off.bin)}</div>` : ''}
@@ -2170,6 +2224,19 @@ document.addEventListener('click', e => {
     case 'day-shift': { const dt = new Date(ui.day + 'T00:00'); dt.setDate(dt.getDate() + Number(v)); ui.day = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`; ui.month = monthKeyOf(ui.day); render(); break; }
     case 'day-today': ui.day = todayISO(); ui.month = monthKeyOf(ui.day); ui.mpage = 'today'; render(); scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'day-save': saveDay(); break;
+    // One tap saves the day with the chosen Mass. A second tap never removes anything.
+    case 'offer-tap': {
+      if (el.classList.contains('done')) toast('Already marked. To change it, choose below and Save.');
+      else if (!$('#firstsel')?.value) toast('Choose the Mass offered first');
+      else saveDay();
+      break;
+    }
+    case 'pick-mass': {
+      const sel = $('#firstsel'); sel.value = el.dataset.v;
+      el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el));
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      break;
+    }
     case 'bulk': bulkEditor(); break;
     case 'export-month': exportMonthSheet(); break;
     case 'export-personal': exportMonthSheet('personal'); break;
