@@ -817,7 +817,7 @@ function renderGregorians(compact) {
     return open.map(st => {
       const due = new Date(st.date + 'T00:00'); due.setDate(due.getDate() + GREG_DAYS);
       const left = Math.round((due - today) / 86400000);
-      return `<button class="card gline" data-act="mpage" data-v="month"><span><b>Gregorian</b> · ${st.said} of ${st.need} said</span><span class="pill ${st.carried ? '' : left < 0 ? 'bad' : left <= 7 ? 'warn' : ''}">${st.carried ? 'carried over' : left < 0 ? `${-left} days overdue` : `${left} days left`}</span><span class="bar"><span style="width:${st.said / st.need * 100}%"></span></span></button>`;
+      return `<button class="card gline" data-act="goto-month"><span><b>Gregorian</b> · ${st.said} of ${st.need} said</span><span class="pill ${st.carried ? '' : left < 0 ? 'bad' : left <= 7 ? 'warn' : ''}">${st.carried ? 'carried over' : left < 0 ? `${-left} days overdue` : `${left} days left`}</span><span class="bar"><span style="width:${st.said / st.need * 100}%"></span></span></button>`;
     }).join('');
   }
   return `<div class="card"><div class="section-h" style="margin:0 0 6px"><h3>Gregorian Masses</h3></div>${sets.map(st => {
@@ -936,7 +936,7 @@ function renderMass() {
   // Option A (user, 2026-11-11): the Mass book is split into Today / Month / Offices so a newcomer sees one thing at a time.
   // The older single long page is kept as the "default page" (git branch default-page).
   const ofDue = officesDue(todayISO()).length;
-  h += `<div class="seg mpages" role="group" aria-label="Mass book pages">${[['today', 'Today'], ['month', 'Month'], ['year', 'Year'], ['offices', 'Offices']].map(([v, l]) =>
+  h += `<div class="seg mpages" role="group" aria-label="Mass book pages">${[['today', 'Today'], ['year', 'Year'], ['offices', 'Offices']].map(([v, l]) =>
     `<button data-act="mpage" data-v="${v}" aria-pressed="${ui.mpage === v}">${l}${v === 'offices' && ofDue ? `<span class="badge">${ofDue}</span>` : ''}</button>`).join('')}</div>`;
   // Only one notice at a time, most important first.
   const notices = [];
@@ -955,14 +955,9 @@ function renderMass() {
     h += renderOffices(true);
     h += renderGregorians(true);
     h += renderHeld(pending);
-    // In the first days of a month, last month's numbers.
-    if (Number(todayISO().slice(8)) <= 5) h += renderGlance(shiftMonth(monthKeyOf(todayISO()), -1), true);
-    return h + `</div>`;
   }
-
-  h += renderGregorians();
-  // This month's days
-  h += `<div class="monthbar" style="margin:4px 0 0">
+  // The month sits on the Today page itself, below Holding N of 100 (user, 2026-12-28): priests scroll down to see the month.
+  h += `<div class="monthbar" id="monthsec" style="margin:12px 0 0;scroll-margin-top:12px">
     <button class="iconbtn" data-act="month" data-v="-1" aria-label="Previous month">‹</button>
     <h2>${esc(monthName(k))}<span class="ml">${ML.month}: ${ML_MONTHS[m - 1]} · ${ML.year}: ${y}</span></h2>
     <button class="iconbtn" data-act="month" data-v="1" aria-label="Next month">›</button></div>
@@ -1226,7 +1221,7 @@ function renderHeld(pending) {
   const agoISO = `${ago.getFullYear()}-${pad(ago.getMonth() + 1)}-${pad(ago.getDate())}`;
   const missed = all.filter(it => it.on < tISO && it.on >= agoISO && offeredOn(it.on) !== it.type).sort((a, b) => a.on.localeCompare(b.on));
   const next = all.filter(it => it.on >= tISO).sort((a, b) => a.on.localeCompare(b.on)).slice(0, 4);
-  let h = `<div class="card held"><button class="heldtop" data-act="mpage" data-v="month">
+  let h = `<div class="card held"><button class="heldtop" data-act="goto-month">
     <svg viewBox="0 0 80 80" class="ring" aria-hidden="true"><circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="8"/>
       <circle cx="40" cy="40" r="${R}" fill="none" stroke="${over ? 'var(--bad)' : 'var(--primary)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)"/>
       <text x="40" y="45" text-anchor="middle" class="rnum">${p}</text></svg>
@@ -2280,7 +2275,8 @@ document.addEventListener('click', e => {
     case 'office-del': confirmSheet('Delete this office?', 'It will be removed from your book.', 'Delete', () => { S.offices = S.offices.filter(o => o.id !== v); save(); render(); }); break;
     case 'exp-share': shareExport(v); break;
     case 'year': ui2.year += Number(v); render(); break;
-    case 'year-month': ui.month = v; ui.mpage = 'month'; ui.massView = 'days'; render(); scrollTo(0, 0); break;
+    case 'year-month': ui.month = v; ui.mpage = 'today'; ui.massView = 'days'; render(); $('#monthsec')?.scrollIntoView(); break;
+    case 'goto-month': ui.month = monthKeyOf(todayISO()); render(); $('#monthsec')?.scrollIntoView({ behavior: 'smooth' }); break;
     case 'glance-share': glanceSheet(v); break;
     case 'add-reminder': addReminder(); break;
     case 'remove-reminder': delete S.settings.remindAt; save(); render(); toast('Reminder banner turned off. Delete the event in your calendar too.'); break;
