@@ -392,15 +392,15 @@ header.band :focus-visible { outline-color: var(--gilt) }
 .today-hero { display: grid; justify-items: center; gap: 6px; text-align: center; margin-top: 14px }
 .today-hero .kicker { font-size: 12px; font-weight: 700; color: #8A5A0A; letter-spacing: .04em; text-transform: uppercase }
 .today-hero .intent { font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere }
-.ringwrap { position: relative; width: 156px; height: 156px; display: grid; place-items: center }
-.ringwrap.plain { height: 116px }
+.ringwrap { position: relative; width: 196px; height: 196px; display: grid; place-items: center }
+.ringwrap.plain { height: 146px }
 .ringwrap > svg { position: absolute; inset: 0 }
-.chalice { position: relative; width: 108px; height: 108px; border-radius: 50%; border: 3px solid var(--gilt); background: #FFFAF0; color: var(--deep); display: grid; place-content: center; justify-items: center; gap: 2px; transition: background .3s }
+.chalice { position: relative; width: 136px; height: 136px; border-radius: 50%; border: 3.5px solid var(--gilt); background: #FFFAF0; color: var(--deep); display: grid; place-content: center; justify-items: center; gap: 2px; transition: background .3s }
 .chalice.done { background: var(--gilt); color: #2A2004 }
 .chalice:disabled { opacity: .55; cursor: default }
-.chalice svg { width: 30px; height: 36px }
-.chalice b { font-size: 12px; line-height: 1.2 }
-.chalice small { font-size: 11px }
+.chalice svg { width: 39px; height: 47px }
+.chalice b { font-size: 13px; line-height: 1.2 }
+.chalice small { font-size: 12px }
 .mchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
 .mchips button { min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600 }
 .mchips button[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff }
@@ -1021,7 +1021,7 @@ function todayHero(iso, saved, offered, intent, g) {
     const said = g.set.said;
     beads = `<svg viewBox="0 0 236 236" aria-hidden="true">${Array.from({ length: GREG_SET }, (_, i) => {
       const a = i / GREG_SET * 2 * Math.PI - Math.PI / 2, next = !done && i === said;
-      return `<circle cx="${(118 + 106 * Math.cos(a)).toFixed(1)}" cy="${(118 + 106 * Math.sin(a)).toFixed(1)}" r="${next ? 11 : 8.5}" fill="${i < said ? '#C2922E' : next ? '#1F5043' : '#DFE5DF'}"/>`;
+      return `<circle cx="${(118 + 106 * Math.cos(a)).toFixed(1)}" cy="${(118 + 106 * Math.sin(a)).toFixed(1)}" r="${next ? 10 : 7.5}" fill="${i < said ? '#C2922E' : next ? '#1F5043' : '#DFE5DF'}"/>`;
     }).join('')}</svg>`;
   }
   return `<div class="today-hero">
